@@ -1,0 +1,38 @@
+name: Browser Automation Demo (Obscura)
+on:
+  schedule:
+    - cron: "0 * * * *"        # every hour
+  workflow_dispatch:            # manual trigger button
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install Obscura
+        run: |
+          curl -LO https://github.com/h4ckf0r0day/obscura/releases/latest/download/obscura-x86_64-linux.tar.gz
+          tar xzf obscura-x86_64-linux.tar.gz
+          sudo mv obscura /usr/local/bin/
+          obscura --version
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        run: python bot.py
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot-${{ github.run_number }}
+          path: screenshot.png
+          retention-days: 7
